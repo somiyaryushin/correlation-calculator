@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Correlation Calculator</title>
+</head>
+<body>
+    <h1>Correlation Calculator</h1>
+    <form method="get" action="/">
+        <datalist id="stock-list">
+            {% for stock in stocks %}
+                <option value="{{ stock.ticker }}">{{ stock.name }}</option>
+            {% endfor %}
+        </datalist>
+
+        <input type="text" name="ticker_A" placeholder="First ticker" value="{{ ticker_A | default('', true) }}" list="stock-list">
+        <input type="text" name="ticker_B" placeholder="Second ticker" value="{{ ticker_B | default('', true) }}" list="stock-list">
+        <select name="periods">
+            <option value="5d" {% if periods == "5d" %}selected{% endif %}>1 Week</option>
+            <option value="1mo" {% if periods == "1mo" %}selected{% endif %}>1 Month</option>
+            <option value="3mo" {% if periods == "3mo" %}selected{% endif %}>3 Months</option>
+            <option value="6mo" {% if periods == "6mo" %}selected{% endif %}>6 Months</option>
+            <option value="1y" {% if periods == "1y" %}selected{% endif %}>1 Year</option>
+            <option value="2y" {% if periods == "2y" %}selected{% endif %}>2 Years</option>
+            <option value="5y" {% if periods == "5y" %}selected{% endif %}>5 Years</option>
+            <option value="10y" {% if periods == "10y" %}selected{% endif %}>10 Years</option>
+            <option value="max" {% if periods == "max" %}selected{% endif %}>All Time</option>
+        </select>
+        <button type="submit">Compare</button>
+
+    </form>
+    {% if metrics %}
+        {% if metrics.error %}
+        <p>{{ metrics.error }}</p>
+        {% else %}
+
+        
+        <p>Standard Deviation for {{ metrics.ticker_A }}: {{ metrics.std_A }}</p>
+        <p>Standard Deviation for {{ metrics.ticker_B }}: {{ metrics.std_B }}</p>
+        <p>Correlation: {{ metrics.correlation }}</p>
+
+        <canvas id="growthChart"></canvas>
+        <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+        <script>
+        const dates = {{ metrics.dates | tojson }};
+        const seriesA = {{ metrics.series_A | tojson }};
+        const seriesB = {{ metrics.series_B | tojson }};
+
+        new Chart(document.getElementById("growthChart"), {
+        type: "line",
+            data: {
+                labels: dates,
+                datasets: [
+                    {
+                        label: {{ metrics.ticker_A | tojson }},
+                        data: seriesA
+                    },
+                    {
+                        label: {{ metrics.ticker_B | tojson }},
+                        data: seriesB
+                    }
+                ]
+            }
+        });
+        </script>
+        
+        {% endif %}
+    {% endif %}
+</body>
+</html>
